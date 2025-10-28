@@ -3,13 +3,10 @@ import React from 'react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar,
+  PieChart, Pie, Cell, Legend // Added PieChart, Pie, Cell, Legend
 } from 'recharts';
 
 // --- Icons (Placeholder - replace with actual icon library like Font Awesome) ---
-// For a real app, you'd typically import specific icons:
-// import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-// import { faHospital, faUserMd, faStethoscope, faArrowUp } from '@fortawesome/free-solid-svg-icons';
-
 // Simple placeholder icons for demonstration
 const IconHospital: React.FC = () => <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8h16M4 16h16M4 12h16m-7 4v3m0-3V8m0 0V4m0 4h3m-3 0H8m7 8v3m0-3V8m0 0V4m0 4h3m-3 0H8"></path></svg>;
 const IconUserMd: React.FC = () => <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354c1.192-1.192 3.242-1.258 4.414 0l.001.001C17.29 4.962 17.5 6 17.5 7.5s-.701 2.37-1.787 3.456C14.787 11.962 12 14.5 12 14.5s-2.787-2.538-3.713-3.456C7.201 9.87 6.5 8.75 6.5 7.5S6.71 4.962 7.586 4.354l.001-.001C8.758 3.181 10.808 3.115 12 4.354zM12 15a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>;
@@ -103,6 +100,19 @@ const facilityPerformanceData = [
   { name: 'Regional Med', score: 70 },
 ];
 
+// Data for the new Communication Methods Used chart
+const communicationMethodsData = [
+  { name: 'Video Calls', value: 35, color: '#10B981' }, // emerald-500
+  { name: 'Audio Calls', value: 25, color: '#3B82F6' }, // blue-500
+  { name: 'Chat Messages', value: 40, color: '#8B5CF6' }, // violet-500
+];
+
+// Custom legend renderer for the Pie Chart
+const renderColorfulLegendText = (value: string, entry: any) => {
+  const { color } = entry;
+  return <span style={{ color }}>{value}</span>;
+};
+
 // --- 4. Main Dashboard Component ---
 const Dashboard: React.FC = () => {
   return (
@@ -180,14 +190,57 @@ const Dashboard: React.FC = () => {
         </ChartCard>
       </div>
 
-      {/* Doctor Specialization Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1">
+      {/* Bottom Section: Doctor Specialization and Communication Methods */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"> {/* Changed to lg:grid-cols-3 */}
+        <div className="lg:col-span-1"> {/* First card takes 1/3 width */}
           <ChartCard title="Doctor Specialization Distribution">
             <SpecializationDistribution />
           </ChartCard>
         </div>
-        {/* You could add more cards or charts here if needed */}
+        <div className="lg:col-span-1"> {/* New card takes 1/3 width, same size */}
+          <ChartCard title="Communication Methods Used">
+            <div className="h-64 flex flex-col items-center justify-center"> {/* Adjust height for content */}
+              <ResponsiveContainer width="100%" height={200}> {/* Reduced height to fit text below */}
+                <PieChart>
+                  <Pie
+                    data={communicationMethodsData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60} // Donut hole
+                    outerRadius={80} // Outer edge
+                    fill="#8884d8"
+                    paddingAngle={5}
+                    dataKey="value"
+                    label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+                    labelLine={false}
+                  >
+                    {communicationMethodsData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend
+                    layout="horizontal"
+                    verticalAlign="bottom"
+                    align="center"
+                    wrapperStyle={{ paddingTop: '20px' }} // Add space above legend
+                    formatter={renderColorfulLegendText} // Custom text color
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              {/* Manual display of percentages below the chart, matching your image */}
+              <div className="flex justify-around w-full mt-4 text-center text-gray-700">
+                {communicationMethodsData.map((entry, index) => (
+                  <div key={index} className="flex flex-col items-center">
+                    <span style={{ color: entry.color }} className="font-medium">{entry.name}</span>
+                    <span className="text-lg font-bold">{entry.value}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </ChartCard>
+        </div>
+        {/* You could add more cards or charts here in the remaining 1/3 column */}
       </div>
     </div>
   );
